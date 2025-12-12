@@ -156,10 +156,11 @@ hardware and then runs the generated binary on the target hardware.
 
 class MarvellHardwareModuleNode : public ModuleNode {
  public:
-  MarvellHardwareModuleNode(const std::string& symbol_name, const std::string& nodes_json,
-                            const std::string& bin_code, const int input_count,
-                            const int output_count, const int batch_size)
+  MarvellHardwareModuleNode(const std::string& symbol_name, const std::string& model_name,
+                            const std::string& nodes_json, const std::string& bin_code,
+                            const int input_count, const int output_count, const int batch_size)
       : symbol_name_(symbol_name),
+        model_name_(model_name),
         nodes_json_(nodes_json),
         bin_code_(bin_code),
         num_inputs_(input_count),
@@ -246,6 +247,7 @@ class MarvellHardwareModuleNode : public ModuleNode {
     // Save the symbol name and other data and serialize them to
     // binary format.
     stream->Write(symbol_name_);
+    stream->Write(model_name_);
     stream->Write(nodes_json_);
     stream->Write(bin_code_);
     stream->Write(num_inputs_);
@@ -256,19 +258,21 @@ class MarvellHardwareModuleNode : public ModuleNode {
   static Module LoadFromBinary(void* strm) {
     dmlc::Stream* stream = static_cast<dmlc::Stream*>(strm);
     std::string symbol_name;
+    std::string model_name;
     std::string nodes_json;
     std::string bin_code;
     int num_inputs, num_outputs, batch_size;
 
     // Load the symbol_name and other data to construct the module
     ICHECK(stream->Read(&symbol_name)) << "Loading symbol name failed";
+    ICHECK(stream->Read(&model_name)) << "Loading model name failed";
     ICHECK(stream->Read(&nodes_json)) << "Loading nodes json failed";
     ICHECK(stream->Read(&bin_code)) << "Loading binary code failed";
     ICHECK(stream->Read(&num_inputs)) << "Loading num_inputs failed";
     ICHECK(stream->Read(&num_outputs)) << "Loading num_outputs failed";
     ICHECK(stream->Read(&batch_size)) << "Loading batch_size failed";
-    auto n = make_object<MarvellHardwareModuleNode>(symbol_name, nodes_json, bin_code, num_inputs,
-                                                    num_outputs, batch_size);
+    auto n = make_object<MarvellHardwareModuleNode>(symbol_name, model_name, nodes_json, bin_code,
+                                                    num_inputs, num_outputs, batch_size);
     return Module(n);
   }
 
@@ -282,6 +286,7 @@ class MarvellHardwareModuleNode : public ModuleNode {
 
  protected:
   std::string symbol_name_;
+  std::string model_name_;
   std::string nodes_json_;
   std::string bin_code_;
   int num_inputs_;
@@ -463,10 +468,11 @@ class MarvellHardwareModuleNode : public ModuleNode {
 };
 
 runtime::Module MarvellHardwareModuleRuntimeCreate(const String& symbol_name,
+                                                   const String& model_name,
                                                    const String& nodes_json, const String& bin_code,
                                                    int num_input, int num_output, int batch_size) {
-  auto n = make_object<MarvellHardwareModuleNode>(symbol_name, nodes_json, bin_code, num_input,
-                                                  num_output, batch_size);
+  auto n = make_object<MarvellHardwareModuleNode>(symbol_name, model_name, nodes_json, bin_code,
+                                                  num_input, num_output, batch_size);
   return runtime::Module(n);
 }
 

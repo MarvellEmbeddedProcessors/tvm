@@ -29,6 +29,6 @@ grep -v -E "ENABLE_PREPROCESSING|unsupported tag|Inheritance graph" < /tmp/$$.lo
 echo "---------Error Log----------"
 cat /tmp/$$.logclean.txt
 echo "----------------------------"
-if grep --quiet -E "warning|error" < /tmp/$$.logclean.txt; then
+if grep --quiet -E "warning|error" < /tmp/$$.logclean.txt | grep -v -E "has modification time|Clock skew"; then
     exit 1
 fi

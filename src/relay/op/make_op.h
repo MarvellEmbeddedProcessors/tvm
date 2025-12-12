@@ -119,7 +119,8 @@ Expr MakeArange(Expr start, Expr stop, Expr step, DataType dtype);
 
 Expr MakeShapeOf(Expr data, DataType dtype);
 
-Expr MakeTake(Expr data, Expr indices, Integer batch_dims, Integer axis, String mode);
+Expr MakeTake(Expr data, Expr indices, Integer batch_dims, Integer axis, String mode,
+              String data_layout, String indices_layout, String out_layout);
 
 Expr MakeBiasAdd(Expr data, Expr bias, int axis);
 

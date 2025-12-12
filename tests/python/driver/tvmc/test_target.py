@@ -31,6 +31,64 @@ def test_target_invalid_more_than_two_tvm_targets():
         _ = target_from_cli("cuda, opencl, llvm")
 
 
+def test_parse_mrvl_hybrid_target():
+    """Hybrid Target and external codegen"""
+    targets = parse_target("mrvl, llvm")
+
+    assert len(targets) == 2
+    assert "mrvl" == targets[0]["name"]
+    assert not targets[0]["is_tvm_target"]
+    assert "llvm" == targets[1]["name"]
+    assert targets[1]["is_tvm_target"]
+
+
+def test_parse_mrvl_target_with_opts():
+    # Synatx of Marvel Hybrid (composite) Target with suboptions and attributes
+    # --target="MLIP-target  <List of suboption and attributes of MLIP-target>,
+    # default-target <List of sub-options and attributes of default-target>"
+    #   MLIP-target: mrvl <sub-options list>
+    #   default-target: llvm <sub-options list>
+
+    targets = parse_target(
+        "mrvl -mcpu=cn10ka -mnum_tiles=4 -runtime=crt "
+        "-mattr='+quantize-int8, +wb_pin_ocm, -dotprod', llvm -device=arm_cpu "
+        "-runtime=crt -mtriple=aarch64-linux-gnu -mcpu=neoverse-n2 "
+        "-mattr='+dotprod, +crc, +crypto, +neon' "
+    )
+
+    # validate options of mrvl target
+    assert len(targets) == 2
+    assert "mrvl" == targets[0]["name"]
+    assert "mcpu" in targets[0]["opts"]
+    assert "cn10ka" == targets[0]["opts"]["mcpu"]
+    assert "mnum_tiles" in targets[0]["opts"]
+    assert "4" == targets[0]["opts"]["mnum_tiles"]
+    assert "runtime" in targets[0]["opts"]
+    assert "crt" == targets[0]["opts"]["runtime"]
+    assert "mattr" in targets[0]["opts"]
+    assert all(
+        [
+            attr in targets[0]["opts"]["mattr"]
+            for attr in ["+quantize-int8", "+wb_pin_ocm", "-dotprod"]
+        ]
+    )
+
+    # validate options of default(llvm) target
+    assert "llvm" == targets[1]["name"]
+    assert "device" in targets[1]["opts"]
+    assert "arm_cpu" == targets[1]["opts"]["device"]
+    assert "runtime" in targets[1]["opts"]
+    assert "crt" == targets[1]["opts"]["runtime"]
+    assert "mtriple" in targets[1]["opts"]
+    assert "aarch64-linux-gnu" == targets[1]["opts"]["mtriple"]
+    assert "mcpu" in targets[1]["opts"]
+    assert "neoverse-n2" == targets[1]["opts"]["mcpu"]
+    assert "mattr" in targets[1]["opts"]
+    assert all(
+        [attr in targets[1]["opts"]["mattr"] for attr in ["+dotprod", "+crc", "+crypto", "+neon"]]
+    )
+
+
 def test_target_from_cli__error_target_not_found():
     with pytest.raises(TVMCException):
         _ = target_from_cli("invalidtarget")
