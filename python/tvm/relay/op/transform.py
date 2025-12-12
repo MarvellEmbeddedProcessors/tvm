@@ -475,7 +475,16 @@ def reshape_like(data, shape_like, lhs_begin=0, lhs_end=None, rhs_begin=0, rhs_e
     return _make.reshape_like(data, shape_like, lhs_begin, lhs_end, rhs_begin, rhs_end)
 
 
-def take(data, indices, axis=None, batch_dims=0, mode="clip"):
+def take(
+    data,
+    indices,
+    axis=None,
+    batch_dims=0,
+    mode="clip",
+    data_layout="",
+    indices_layout="",
+    out_layout="",
+):
     """Take elements from an array along an axis.
 
     Parameters
@@ -499,12 +508,23 @@ def take(data, indices, axis=None, batch_dims=0, mode="clip"):
         wrap: wrap around the indices.
         fast: no clip or wrap around (user must make sure indices are in-bound).
 
+    data_layout : str, optional
+        The layout of the input data. Default is None.
+
+    out_layout : str, optional
+        The layout of the output data. Default is None.
+
+    indices_layout : str, optional
+        The layout of the indices. Default is None.
+
     Returns
     -------
     ret : relay.Expr
         The computed result.
     """
-    return _make.take(data, indices, batch_dims, axis, mode)
+    return _make.take(
+        data, indices, batch_dims, axis, mode, data_layout, indices_layout, out_layout
+    )
 
 
 def full(fill_value, shape=(), dtype=""):

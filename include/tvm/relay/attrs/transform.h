@@ -198,6 +198,9 @@ struct TakeAttrs : public tvm::AttrsNode<TakeAttrs> {
   Integer batch_dims;
   Integer axis;
   tvm::String mode;
+  tvm::String data_layout;
+  tvm::String indices_layout;
+  tvm::String out_layout;
 
   TVM_DECLARE_ATTRS(TakeAttrs, "relay.attrs.TakeAttrs") {
     TVM_ATTR_FIELD(batch_dims)
@@ -211,6 +214,9 @@ struct TakeAttrs : public tvm::AttrsNode<TakeAttrs> {
         "clip - clip to the range (default)"
         "wrap - wrap around the indices"
         "fast - no clip or wrap around (user must make sure indices are in-bound)");
+    TVM_ATTR_FIELD(data_layout).set_default("").describe("The layout of the input data tensor.");
+    TVM_ATTR_FIELD(indices_layout).set_default("").describe("The layout of the indices tensor.");
+    TVM_ATTR_FIELD(out_layout).set_default("").describe("The layout of the output tensor.");
   }
 };
 

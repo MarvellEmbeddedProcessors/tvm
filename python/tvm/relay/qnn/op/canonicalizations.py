@@ -171,5 +171,14 @@ def create_integer_lookup_op(
 
     lookup_table = relay.const(lookup_table)
     index_tensor = relay.reinterpret(input_arg, f"uint{in_dtype_num_bits}")
-    result = relay.take(lookup_table, index_tensor, axis=0, mode="fast")
+    result = relay.take(
+        lookup_table,
+        index_tensor,
+        axis=0,
+        mode="fast",
+        data_layout="",
+        indices_layout="",
+        out_layout="",
+    )
+
     return result

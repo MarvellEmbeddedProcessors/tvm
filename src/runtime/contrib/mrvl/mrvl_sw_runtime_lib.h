@@ -36,8 +36,15 @@ namespace contrib {
 namespace mrvl {
 
 void RunMarvellSimulator(tvm::runtime::TVMArgs args, const std::string& symbol_name,
-                         const std::string& bin_code, size_t num_inputs, size_t num_outputs);
-}
+                         const std::string& model_name, const std::string& bin_code,
+                         const String& working_directory, size_t num_inputs, size_t num_outputs,
+                         const String& num_tiles);
+
+void RunMarvellFsim(tvm::runtime::TVMArgs args, const std::string& symbol_name,
+                    const String& model_name, const std::string& bin_code,
+                    const String& working_directory, const String& quantization_type,
+                    size_t num_inputs, size_t num_outputs);
+}  // namespace mrvl
 }  // namespace contrib
 }  // namespace runtime
 }  // namespace tvm

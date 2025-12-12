@@ -42,15 +42,21 @@ def test_target_to_argparse_for_mrvl_hybrid():
     parsed, _ = parser.parse_known_args(
         [
             "--target=mrvl, llvm",
-            "--target-mrvl-mattr=wb_pin_ocm=1,quantize=fp16",
+            "--target-mrvl-mattr=+wb_pin_ocm,+quantize_int8",
             "--target-mrvl-num_tiles=2",
+            "--target-mrvl-ocm_size=100000",
+            "--target-mrvl-runtime=crt",
+            "--target-mrvl-graph_split_point=3",
             "--target-mrvl-mcpu=cnf10kb",
         ]
     )
 
     assert parsed.target == "mrvl, llvm"
-    assert parsed.target_mrvl_mattr == "wb_pin_ocm=1,quantize=fp16"
+    assert parsed.target_mrvl_mattr == "+wb_pin_ocm,+quantize_int8"
     assert parsed.target_mrvl_num_tiles == 2
+    assert parsed.target_mrvl_ocm_size == "100000"
+    assert parsed.target_mrvl_runtime == "crt"
+    assert parsed.target_mrvl_graph_split_point == "3"
     assert parsed.target_mrvl_mcpu == "cnf10kb"
 
 

@@ -27,7 +27,8 @@
 
 #include <tvm/runtime/logging.h>
 
-#include <cstddef>
+#include <cctype>
+#include <cstdio>
 #include <string>
 
 #include "../../../../src/support/base64.h"
@@ -37,7 +38,7 @@ namespace runtime {
 namespace contrib {
 namespace mrvl {
 
-inline size_t b64strlen(const std::string& b64str) {
+inline size_t b64strlen(const std::string b64str) {
   ICHECK(b64str.size() % 4 == 0) << "invalid base64 encoding";
   size_t length = b64str.size() / 4 * 3;
   if (b64str[b64str.size() - 2] == '=') {
@@ -48,7 +49,7 @@ inline size_t b64strlen(const std::string& b64str) {
   return length;
 }
 
-inline void b64decode(const std::string& b64str, uint8_t* ret) {
+inline void b64decode(const std::string b64str, uint8_t* ret) {
   size_t index = 0;
   const auto length = b64str.size();
   for (size_t i = 0; i < length; i += 4) {

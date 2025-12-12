@@ -1305,11 +1305,26 @@ Array<te::Tensor> TakeCompute(const Attrs& attrs, const Array<te::Tensor>& input
   }
 }
 
-Expr MakeTake(Expr data, Expr indices, Integer batch_dims, Integer axis, String mode) {
+InferCorrectLayoutOutput TakeInferCorrectLayout(const Attrs& attrs,
+                                                const Array<Layout>& new_in_layouts,
+                                                const Array<Layout>& old_in_layouts,
+                                                const Array<tvm::relay::Type>& old_in_types) {
+  Layout data_layout = Layout("C");  // lookup table can be considered as 1D Array
+  // Use the input layout for the data tensor and keep the layout of the indices tensor as is.
+  Layout indices_layout = new_in_layouts.defined() ? new_in_layouts[1] : old_in_layouts[1];
+  Array<Layout> output_layouts = {indices_layout};  // Output layout same as indices layout.
+  return InferCorrectLayoutOutput({data_layout, indices_layout}, output_layouts, attrs);
+}
+
+Expr MakeTake(Expr data, Expr indices, Integer batch_dims, Integer axis, String mode,
+              String data_layout, String indices_layout, String out_layout) {
   auto attrs = make_object<TakeAttrs>();
   attrs->batch_dims = std::move(batch_dims);
   attrs->axis = std::move(axis);
   attrs->mode = std::move(mode);
+  attrs->data_layout = std::move(data_layout);
+  attrs->indices_layout = std::move(indices_layout);
+  attrs->out_layout = std::move(out_layout);
   static const Op& op = Op::Get("take");
   return Call(op, {data, indices}, Attrs(attrs), {});
 }
@@ -1346,7 +1361,8 @@ Examples::
     .set_support_level(3)
     .add_type_rel("Take", TakeRel)
     .set_attr<FTVMCompute>("FTVMCompute", TakeCompute)
-    .set_attr<TOpPattern>("TOpPattern", kInjective);
+    .set_attr<TOpPattern>("TOpPattern", kInjective)
+    .set_attr<FInferCorrectLayout>("FInferCorrectLayout", TakeInferCorrectLayout);
 
 // Init ops
 TVM_REGISTER_NODE_TYPE(InitOpAttrs);

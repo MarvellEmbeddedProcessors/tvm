@@ -342,6 +342,7 @@ bool is_op_enabled_for_optional_fq2i(const CallNode* call_node) {
       Op::Get("nn.dense"),
       Op::Get("nn.depth_to_space"),
       Op::Get("nn.global_avg_pool2d"),
+      Op::Get("nn.global_max_pool2d"),
       Op::Get("nn.max_pool2d"),
       Op::Get("nn.pad"),
       Op::Get("nn.relu"),
